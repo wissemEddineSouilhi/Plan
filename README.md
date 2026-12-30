@@ -1,7 +1,13 @@
 # Plan de l'étage
 
-- `index.html` : page d'accueil
-- `maquette.html` : maquette 3D
-- `plan-etage.pdf` : plans, 9 pages A3
+[![Vue 3D de l'étage](apercu.jpg)](https://wissemeddinesouilhi.github.io/Plan/maquette.html)
 
-Document d'étude, à faire valider par un ingénieur.
+## Voir le projet
+
+- **Page d'accueil :** https://wissemeddinesouilhi.github.io/Plan/
+- **Maquette 3D :** https://wissemeddinesouilhi.github.io/Plan/maquette.html
+- **Plans en PDF (9 pages A3) :** https://wissemeddinesouilhi.github.io/Plan/plan-etage.pdf
+
+Dans la maquette, faire glisser pour tourner, et pincer ou utiliser la molette pour zoomer.
+
+Document d'étude : les mesures restent à vérifier sur place et le projet à faire valider par un ingénieur.
