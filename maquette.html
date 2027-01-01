@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maquette 3D de l’étage</title><meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font:15px/1.4 "Segoe UI",system-ui,sans-serif;color:#23313a;background:#dfe9ee}
@@ -12,6 +12,16 @@ button{font:inherit;padding:7px 12px;border:1px solid #9fb2bc;border-radius:5px;
 button:hover{background:#eaf1f4}button:focus-visible,input:focus-visible{outline:2px solid #1c6e8c;outline-offset:2px}button[aria-pressed=true]{background:#1c5c75;border-color:#1c5c75;color:#fff}
 label{display:flex;gap:7px;align-items:center}#aide{position:fixed;left:14px;top:12px;padding:8px 12px;border-radius:5px;background:rgba(255,255,255,.9);max-width:min(330px,calc(100% - 28px))}
 #aide b{display:block;font-size:18px}#aide a{display:inline-block;margin:8px 0 2px;padding:7px 12px;border-radius:5px;background:#1c5c75;color:#fff;font-weight:600;text-decoration:none}#aide a:hover{background:#16495d}#aide a:focus-visible{outline:2px solid #1c6e8c;outline-offset:2px}.nu #barre,.nu #aide{display:none}
+#menu{display:contents}#bm{display:none}
+@media (max-width:760px),(max-height:520px){
+html,body{overscroll-behavior:none}canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,label,input,#aide a{touch-action:manipulation}
+#barre{flex-wrap:nowrap;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+#barre button{min-height:44px}#bm{display:flex;align-items:center;gap:8px;font-weight:600;padding:7px 14px;white-space:nowrap}#bm[aria-expanded=true]{background:#1c5c75;border-color:#1c5c75;color:#fff}
+#zoom{flex:1;min-width:0}#zoom label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#zoom input{flex:1;min-width:0;width:auto!important;height:44px}#zoom button{width:44px;padding:0;font-size:20px}
+#menu{display:none;position:absolute;left:0;right:0;bottom:100%;max-height:62vh;overflow:auto;padding:12px;gap:8px;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));background:#fff;border-top:1px solid #c3d0d7;border-radius:12px 12px 0 0;box-shadow:0 -6px 20px rgba(30,50,60,.18)}
+#menu.ouvert{display:grid}#menu label{min-height:44px;font-size:16px}#menu label:has(#hm){grid-column:1/-1}#menu #hm{flex:1;min-width:0;height:44px}#menu input[type=checkbox]{width:22px;height:22px}
+#aide{left:10px;top:calc(10px + env(safe-area-inset-top));padding:6px 10px;font-size:14px;max-width:min(330px,calc(100% - 20px))}#aide b{font-size:16px}#msg{display:block}#aide br{display:none}#aide a{display:inline-block;margin:6px 0 2px}#aide.vu #mode{display:none}
+#noms span{font-size:12px;padding:0 5px}#noms .ext{font-size:12px}}
 </style></head><body>
 <canvas id="c"></canvas><div id="noms"></div>
 <div id="aide"><span id="msg"><b>Maquette 3D - plan V29</b>Glisse pour tourner, molette pour zoomer, clic droit pour déplacer.</span><br><a href="plan-etage.pdf" target="_blank" rel="noopener">Ouvrir les plans (PDF)</a></div>
@@ -111,19 +121,19 @@ function dessiner(){const w=innerWidth,h=innerHeight,bh=barre.offsetHeight/h,r=M
  const go=(b,t,al,d)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf[b]);at.forEach((i,k)=>gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,k*12));gl.uniform1f(ua,al);gl.uniform1f(ud,d);gl.drawArrays(t,0,nb[b])};
  gl.disable(gl.BLEND);gl.depthMask(true);go('s',gl.TRIANGLES,1,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);go('t',gl.LINES,.55,.03*2*N/(ds*ds));go('v',gl.TRIANGLES,.38,0);gl.depthMask(true);
  for(const[s,p,zz]of el){const q=[p[0],p[1],zz,1],c=[0,1,3].map(i=>mvp[i]*q[0]+mvp[4+i]*q[1]+mvp[8+i]*q[2]+mvp[12+i]);s.style.display=noms&&c[2]>0&&(cam[5]>15||lg(p,cam)<4.2)?'':'none';s.style.left=(c[0]/c[2]+1)/2*w+'px';s.style.top=(1-c[1]/c[2])/2*h+'px'}}
-let dem=0;const redess=()=>{if(!dem)dem=requestAnimationFrame(()=>{dem=0;dessiner();majZoom()})};
+let dem=0;const redess=()=>{if(!dem)dem=requestAnimationFrame(()=>{dem=0;dessiner();majZoom();majNoms()})};
 const barre=document.getElementById('barre'),bts={};let cur;
 function hauteur(v){H=v;cur.value=v;batir()}
 function vue(n){cam=[...VUES[n]];hauteur(cam[6]);for(const k in bts)bts[k].setAttribute('aria-pressed',k==n);redess()}
 for(const n in VUES){const b=bts[n]=document.createElement('button');b.textContent=n;b.onclick=()=>vue(n);barre.append(b)}
 barre.insertAdjacentHTML('beforeend','<label>Hauteur des murs <input id="hm" type="range" min="0.3" max="2.6" step="0.05"></label><label><input id="nm" type="checkbox" checked> Noms</label>');
 cur=document.getElementById('hm');cur.oninput=()=>{hauteur(+cur.value);redess()};document.getElementById('nm').onchange=e=>{noms=e.target.checked;redess()};
-const pts=new Map();let ec=0;const bouge=()=>{for(const k in bts)bts[k].setAttribute('aria-pressed',false)};
-function pan(dx,dy){const a=cam[3]*Math.PI/180,k=cam[5]*.66/innerHeight;cam[0]+=(Math.sin(a)*dx-Math.cos(a)*dy)*k;cam[1]+=(-Math.cos(a)*dx-Math.sin(a)*dy)*k}
+const pts=new Map();let ec=0,ea=0;const bouge=()=>{for(const k in bts)bts[k].setAttribute('aria-pressed',false)};
+function pan(dx,dy){const a=cam[3]*Math.PI/180,k=cam[5]*.66/innerHeight*Math.max(1,.9*innerHeight/innerWidth);cam[0]+=(Math.sin(a)*dx-Math.cos(a)*dy)*k;cam[1]+=(-Math.cos(a)*dx-Math.sin(a)*dy)*k}
 const zoom=k=>{cam[5]=Math.min(45,Math.max(3,cam[5]*k))};
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);ec=0};cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);ec=0};cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);ec=0;if(pts.size==2){const[u,v]=[...pts.values()];ec=lg(u,v);ea=Math.atan2(v[1]-u[1],v[0]-u[0])}};cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);ec=0};cv.oncontextmenu=e=>e.preventDefault();
 cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);bouge();
- if(pts.size==2){const[u,v]=[...pts.values()],d=lg(u,v);if(ec)zoom(ec/d);ec=d;pan(dx/2,dy/2)}else if(e.buttons&6||e.shiftKey)pan(dx,dy);else{cam[3]-=dx*.35;cam[4]=Math.min(89.5,Math.max(5,cam[4]+dy*.3))}redess()};
+ if(pts.size==2){const[u,v]=[...pts.values()],d=lg(u,v);const an=Math.atan2(v[1]-u[1],v[0]-u[0]);if(ec){zoom(ec/d);cam[3]+=Math.atan2(Math.sin(an-ea),Math.cos(an-ea))*57.3}ec=d;ea=an;pan(dx/2,dy/2)}else if(e.buttons&6||e.shiftKey)pan(dx,dy);else{cam[3]-=dx*.35;cam[4]=Math.min(89.5,Math.max(5,cam[4]+dy*.3))}redess()};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001));bouge();redess()},{passive:false});
 // curseur de zoom : 0 = loin (45 m), 100 = pres (3 m), suit aussi la molette, les doigts et les boutons de vue
 barre.insertAdjacentHTML('beforeend','<span style="display:flex;gap:6px;align-items:center"><label for="zm">Zoom</label><button id="zmoins" type="button" aria-label="Zoom arrière">−</button><input id="zm" type="range" min="0" max="100" step="1" style="width:120px"><button id="zplus" type="button" aria-label="Zoom avant">+</button></span>');
@@ -131,6 +141,18 @@ function majZoom(){const z=document.getElementById('zm');if(z&&document.activeEl
 {const z=document.getElementById('zm'),va=v=>{cam[5]=45*Math.pow(15,-Math.min(100,Math.max(0,v))/100);bouge();redess()};
 z.oninput=()=>{z.dataset.main=1;va(+z.value)};z.onchange=()=>{delete z.dataset.main};
 document.getElementById('zmoins').onclick=()=>{zoom(1.2);bouge();redess()};document.getElementById('zplus').onclick=()=>{zoom(1/1.2);bouge();redess()}}
+// telephone : boutons ranges dans un menu, zoom toujours visible, noms qui ne se recouvrent pas
+const petit=matchMedia('(max-width:760px),(max-height:520px)'),menu=document.createElement('div'),bm=document.createElement('button'),boiteZoom=document.getElementById('zm').parentNode;
+menu.id='menu';boiteZoom.id='zoom';bm.id='bm';bm.type='button';bm.innerHTML='<span aria-hidden="true">☰</span>Menu';bm.setAttribute('aria-controls','menu');
+[...barre.children].forEach(e=>{if(e!=boiteZoom)menu.append(e)});barre.prepend(bm,menu);
+const ouvrir=o=>{menu.classList.toggle('ouvert',o);bm.setAttribute('aria-expanded',o)};ouvrir(false);
+bm.onclick=()=>ouvrir(!menu.classList.contains('ouvert'));menu.addEventListener('click',e=>{if(e.target.closest('button'))ouvrir(false)});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&menu.classList.contains('ouvert')){ouvrir(false);bm.focus()}});
+const aide=document.getElementById('aide'),mode=document.createElement('span');mode.id='mode';
+{const t=[...aide.childNodes,...(document.getElementById('msg')||aide).childNodes].find(n=>n.nodeType==3&&/Glisse pour tourner/.test(n.data));if(t){t.replaceWith(mode);const g=mode.dataset.souris=t.data,d=()=>{mode.textContent=petit.matches||matchMedia('(pointer:coarse)').matches?'Un doigt pour tourner. Deux doigts pour zoomer et déplacer.':g};d();petit.addEventListener('change',d)}}
+cv.addEventListener('pointerdown',()=>{ouvrir(false)});cv.addEventListener('pointerup',()=>{aide.classList.add('vu')});addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+function majNoms(){const pris=[];for(const[s]of el){s.style.visibility='';if(!petit.matches||s.style.display=='none')continue;const r=s.getBoundingClientRect();
+ if(pris.some(q=>r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top))s.style.visibility='hidden';else pris.push(r)}}
 addEventListener('resize',redess);
 const h=new URLSearchParams(location.hash.slice(1));if(h.has('nu'))document.body.classList.add('nu');vue(Object.keys(VUES)[+h.get('v')||0]);
 </script></body></html>
