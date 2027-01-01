@@ -148,7 +148,7 @@ gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec3 p,n,c;uniform mat4 m;unif
 gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 k;uniform float a;void main(){gl_FragColor=vec4(k*a,a);}'));
 gl.linkProgram(pr);gl.useProgram(pr);const U=n=>gl.getUniformLocation(pr,n),um=U('m'),ua=U('a'),ud=U('d'),at=['p','n','c'].map(n=>gl.getAttribLocation(pr,n));at.forEach(i=>gl.enableVertexAttribArray(i));
 const VUES={"Vue d'ensemble":[5.4,7.2,0,-62,50,32,1.35],"Côté mer":[5.3,5,0,-90,38,23,1.35],"Côté rue":[6.2,10.5,0,68,40,20,1.35],"Du dessus":[5.2,8.4,0,-90,89.5,32,1.35],"Entrée":[8.9,12.6,0,52,42,10,1.6],"Cuisine":[8.3,7.3,.4,-125,52,9.5,1.6],"Salon":[7.3,3.2,.2,-118,44,12,1.35],"Salle d'eau":[5.2,11.4,.3,-112,56,8.5,1.35],"Chambre parents":[2,3.8,.2,-50,50,10.5,1.35]};
-Object.assign(VUES,D.vues);let cam=[...VUES["Vue d'ensemble"]],noms=true,mvp;
+Object.assign(VUES,D.vues);let cam=[...VUES["Vue d'ensemble"]],noms=false,mvp;
 function mul(a,b){const o=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o}
 const zone=document.getElementById('noms'),el=[...D.pieces.map(p=>[p[0],p[1],p[2]??.15]),["Rue",[7.5,18],0,1],["Mer",[5.4,-9],-2.9,1],...(D.v52?[["Toit",[5,5.5],3.05,2]]:[])].map(([n,p,z,x])=>{const s=document.createElement('span');s.textContent=n=='Vide sur rez-de-chaussée'?'Vide':n;if(x==1)s.className='ext';if(x==2)s.dataset.toit=1;if(n[0]=='V'&&n[1]=='i'&&z==.15)z=1;zone.append(s);return[s,p,z]});
 function dessiner(){const w=innerWidth,h=innerHeight,bh=barre.offsetHeight/h,r=Math.min(devicePixelRatio||1,2),nu=document.body.classList.contains('nu');if(cv.width!=w*r||cv.height!=h*r){cv.width=w*r;cv.height=h*r}gl.viewport(0,0,cv.width,cv.height);
@@ -166,7 +166,7 @@ let avant=1.35;
 function hauteur(v){avant=v;H=toit?HM:v;cur.value=H;batir()}          // avec le toit, les murs sont entiers
 function vue(n){cam=[...VUES[n]];hauteur(cam[6]);for(const k in bts)bts[k].setAttribute('aria-pressed',k==n);redess()}
 for(const n in VUES){const b=bts[n]=document.createElement('button');b.textContent=n;b.onclick=()=>vue(n);barre.append(b)}
-barre.insertAdjacentHTML('beforeend','<label>Hauteur des murs <input id="hm" type="range" min="0.3" max="2.6" step="0.05"></label><label><input id="nm" type="checkbox" checked> Noms</label>');
+barre.insertAdjacentHTML('beforeend','<label>Hauteur des murs <input id="hm" type="range" min="0.3" max="2.6" step="0.05"></label><label><input id="nm" type="checkbox" autocomplete="off"> Noms</label>');
 if(D.v52)barre.insertAdjacentHTML('beforeend','<label><input id="tt" type="checkbox"> Toit</label>');
 cur=document.getElementById('hm');const caseToit=document.getElementById('tt');
 function mettreToit(oui){toit=oui;hauteur(avant);redess()}
